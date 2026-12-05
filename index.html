@@ -64,6 +64,7 @@
 .project-card h3 { font-size:27px; font-weight:650; margin-bottom:8px; }
 .project-card p { font-size:12px; color:var(--muted-foreground); line-height:1.8; flex:1; }
 .tags { display:flex; gap:9px; margin:18px 0; color:var(--muted-foreground); font-size:9px; font-family:monospace; }
+.project-category { color:var(--primary); font-size:9px; font-family:monospace; margin:16px 0 -10px; }
 .project-action { width:fit-content; font-size:10px; height:31px; padding:0 12px; color:var(--primary); border-color:color-mix(in oklch,var(--primary) 45%,var(--border)); background:transparent; }
 .project-action:hover { color:var(--foreground); }
 .project-mascot { position:absolute; width:140px; right:-33px; top:12px; opacity:.09; pointer-events:none; }
@@ -174,16 +175,19 @@ dialog{background:var(--card);color:var(--foreground);border:1px solid var(--bor
 
 /* =====================  EDITA SOLO ESTE BLOQUE  =====================
    Para AGREGAR un proyecto: copia una línea { ... }, pégala antes del ] y cambia sus textos.
-   url   -> enlace de GitHub u otro (https://...). Si lo dejas vacío, el botón dice "próximamente".
+   url   -> enlace de GitHub u otro (https://...). Si hay enlace válido, el botón abre "Ver repositorio".
    image -> (opcional) foto/captura del proyecto: https://... o un archivo subido junto a este (ej. "captura1.png").
    icon  -> mo (pantalla), nw (red), wf (flujo), gh, wa, fb, ml, lk.
    Servicios y enlaces de contacto se agregan igual. */
 const SITE={
  coinImage:"",  // tu imagen en la moneda: "mi-foto.jpg" (subida junto a este archivo) o https://...
  projects:[
-  {title:"POS System", text:"Un punto de venta pensado para el mundo real. Ventas, inventario y reportes, en un solo lugar.", tags:"Web app · Gestión · Full stack", icon:"mo", image:"", url:""},
-  {title:"Network Automation", text:"Menos tareas repetitivas, más conexiones. Redes configuradas, monitoreadas y automatizadas.", tags:"Python · Redes · Automatización", icon:"nw", image:"", url:""},
-  {title:"Fénix Orchestrator", text:"Todo conectado. Un orquestador que transforma procesos complejos en flujos simples y eficientes.", tags:"Orquestación · APIs · DevOps", icon:"wf", image:"", url:""}
+  {title:"MEMORIA Local", text:"Aplicación local para importar conversaciones y notas, organizar información, detectar temas, construir cronologías y verificar acontecimientos. Incluye búsqueda documental, detección de duplicados mediante SHA-256 y un módulo opcional de IA con Ollama.", tags:"Python · Streamlit · SQLite · SHA-256 · Ollama", category:"Gestión de información · Procesamiento local", icon:"mo", image:"", url:"https://github.com/ErikeO69/memoria-local"},
+  {title:"Ollama Dev Lab", text:"Laboratorio local con interfaz web para trabajar con modelos de Ollama. Permite seleccionar modelos, configurar parámetros y transformar ideas en prompts técnicos estructurados para agentes de programación.", tags:"Python · Ollama · HTML · JavaScript · Playwright", category:"IA local · Herramientas para desarrollo", icon:"nw", image:"", url:"https://github.com/ErikeO69/ollama-dev-lab"},
+  {title:"Android Lab", text:"Aplicación de escritorio para inventariar y respaldar aplicaciones de dispositivos Android conectados mediante ADB. Gestiona metadatos de APK, respaldos, registros y una base de datos local. Es una base funcional en evolución y algunos módulos siguen en desarrollo.", tags:"Python · ADB · SQLite · Tkinter · Android", category:"Administración de dispositivos · Automatización", icon:"mo", image:"", url:"https://github.com/ErikeO69/android-lab"},
+  {title:"Tailscale SSH Connector", text:"Herramienta de consola para gestionar conexiones SSH entre Windows y dispositivos Android con Termux mediante una red privada Tailscale. Permite configurar dispositivos y tiempos de espera sin exponer datos personales en el código.", tags:"Python · SSH · Tailscale · Termux · OpenSSH", category:"Conectividad · Administración remota", icon:"nw", image:"", url:"https://github.com/ErikeO69/tailscale-ssh-connector"},
+  {title:"ADB + scrcpy Launcher", text:"Lanzador de escritorio que detecta dispositivos Android conectados mediante ADB y permite abrir su pantalla con scrcpy. Incluye selección de dispositivos y configuración de resolución, FPS, bitrate y audio.", tags:"Python · ADB · scrcpy · Android", category:"Herramientas de escritorio · Control de dispositivos", icon:"mo", image:"", url:"https://github.com/ErikeO69/adb-scrcpy-launcher"},
+  {title:"Python Web Scraping & Automation Suite", text:"Conjunto de herramientas Python para extracción de información web, procesamiento de datos y exportación estructurada a Excel y CSV. Incluye un scraper configurable para obtener títulos, enlaces y metadatos.", tags:"Python · Requests · BeautifulSoup · Pandas · OpenPyXL", category:"Web Scraping · Automatización de datos", icon:"wf", image:"", url:"https://github.com/ErikeO69/PORTAFOLIO-1"}
  ],
  services:[
   {title:"Desarrollo de software", text:"Un punto de venta pensado para el mundo real. Ventas, inventario y reportes, en un solo lugar."},
@@ -201,8 +205,8 @@ const P=SITE.projects;
 const ok=u=>/^(https?:\/\/|mailto:)/i.test(u||''),okImg=u=>/^(https:\/\/|data:image\/)/i.test(u||'')||/^[\w\-./]+\.(png|jpe?g|webp|gif|svg)$/i.test(u||'');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ic=(k,z)=>'<svg class="i" width="'+(z||16)+'" height="'+(z||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[k]||ICONS.lk)+'</svg>';
-const pbtn=(p,i)=>ok(p.url)&&!/^mailto:/i.test(p.url)?'<a class="btn project-action" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">Probar ahora'+ic('ur')+'</a>':'<button class="btn project-action" data-proj="'+i+'">Explorar proyecto'+ic('ur')+'</button>';
-const grid=()=>'<div class="project-grid">'+P.map((p,i)=>'<div class="reveal reveal-item" style="--n:'+(i%3)+'"><article class="project-card'+(i==1?' featured':'')+'"><div class="card-top"><span class="project-icon">'+ic(p.icon||'mo',19)+'</span><span class="project-number">'+String(i+1).padStart(2,'0')+' / PROYECTO</span></div><h3>'+esc(p.title)+'</h3>'+(okImg(p.image)?'<img class="proj-img" loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.title)+'">':'')+'<p>'+esc(p.text)+'</p><div class="tags">'+esc(p.tags)+'</div>'+pbtn(p,i)+'</article></div>').join('')+'</div>';
+const pbtn=(p,i)=>ok(p.url)&&!/^mailto:/i.test(p.url)?'<a class="btn project-action" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">Ver repositorio'+ic('ur')+'</a>':'';
+const grid=()=>'<div class="project-grid">'+P.map((p,i)=>'<div class="reveal reveal-item" style="--n:'+(i%3)+'"><article class="project-card'+(i==0?' featured':'')+'"><div class="card-top"><span class="project-icon">'+ic(p.icon||'mo',19)+'</span><span class="project-number">'+String(i+1).padStart(2,'0')+' / PROYECTO</span></div><h3>'+esc(p.title)+'</h3>'+(okImg(p.image)?'<img class="proj-img" loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.title)+'">':'')+'<p>'+esc(p.text)+'</p>'+ (p.category?'<div class="project-category">'+esc(p.category)+'</div>':'')+'<div class="tags">'+esc(p.tags)+'</div>'+pbtn(p,i)+'</article></div>').join('')+'</div>';
 const rows=()=>SITE.services.map((s,i)=>'<div class="service-row reveal"><span>'+String(i+1).padStart(2,'0')+'</span><div><h2>'+esc(s.title)+'</h2><p>'+esc(s.text)+'</p></div>'+ic('ur',22)+'</div>').join('');
 const links=ex=>'<div class="'+(ex?'contact-options':'social-links')+' reveal">'+SITE.links.filter(l=>ok(l.url)).map(l=>'<a class="btn '+(ex?'outline':'ghost social-button')+'" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(l.name)+'" aria-label="'+esc(l.name)+'">'+ic(l.icon)+(ex?esc(l.name):'')+'</a>').join('')+'</div>';
 document.querySelectorAll('[data-grid]').forEach(e=>e.outerHTML=grid());
@@ -212,8 +216,6 @@ if(SITE.coinImage&&okImg(SITE.coinImage)){const f=document.getElementById('face'
 if(/foto/.test(location.search))document.querySelector('.coin-tools').hidden=false;
 function r(){let h=(location.hash.replace('#/','')||'');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));if(!document.querySelector('.view.on'))document.getElementById('v-').classList.add('on');scrollTo(0,0)}
 addEventListener('hashchange',r);r();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-proj]');if(b){const p=P[b.dataset.proj];dt.textContent=p.title;dp.textContent=p.text+(p.tags?' — '+p.tags:'');dx.textContent='La demo estará disponible próximamente.';d.showModal()}
-});
 const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('is-visible',e.isIntersecting)),{threshold:.15});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 const coin=document.getElementById('coin'),ct=document.getElementById('ct'),face=document.getElementById('face'),orig=face.src;
